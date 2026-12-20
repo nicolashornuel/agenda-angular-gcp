@@ -1,0 +1,166 @@
+<div class="sequencer">
+  <div class="sequencer-toolbar">
+    <button appButton outline (click)="togglePlayback()">
+      {{ isPlaying ? 'Arrêter' : 'Lire la boucle' }}
+    </button>
+    <app-audio-control-pot
+      name="Tempo (BPM)"
+      [min]="40" [max]="220" [step]="1"
+      [value]="bpm" (valueChange)="onBpmChange($event)"
+    ></app-audio-control-pot>
+    <button appButton outline (click)="tapTempo()">Tap tempo</button>
+    <app-input-select
+      [label]="'Mesures'"
+      [options]="measureOptions"
+      [(ngModel)]="selectedMeasureOption"
+      (ngModelChange)="onMeasureSelect($event)"
+    ></app-input-select>
+    <span class="tempo-readout">{{ pulseRate }} pas/min</span>
+  </div>
+
+  <div *ngIf="numberOfMeasures > 1" class="measure-selector">
+    <button
+      appButton
+      outline
+      *ngFor="let measure of [0, 1, 2, 3].slice(0, numberOfMeasures)"
+      [ngClass]="selectedMeasure === measure ? 'active' : ''"
+      (click)="selectMeasure(measure)"
+    >Mesure {{ measure + 1 }}</button>
+  </div>
+
+  <div class="track-list">
+    <div class="track-row" *ngFor="let track of tracks; index as trackIndex">
+      <div class="track-controls">
+        <button
+          appButton
+          outline
+          [ngClass]="selectedTrackIndex === trackIndex ? 'active' : ''"
+          (click)="selectTrack(trackIndex)"
+        >{{ track.name }}</button>
+        <button appButton outline (click)="toggleMute(track)">{{ track.muted ? 'Muet' : 'Actif' }}</button>
+      </div>
+      <div class="step-grid" [style.grid-template-columns]="'repeat(' + stepsPerMeasure + ', 2.2rem)'">
+        <button
+          *ngFor="let step of stepIndices"
+          class="step-button"
+          [class.enabled]="isStepOn(track, step)"
+          [class.playhead]="isPlaying && activeMeasure === selectedMeasure && activeStep === step"
+          [attr.aria-label]="track.name + ', pas ' + (step + 1)"
+          [attr.aria-pressed]="isStepOn(track, step)"
+          (click)="toggleStep(track, step)"
+        >{{ step + 1 }}</button>
+      </div>
+    </div>
+  </div>
+
+  <fieldset class="track-settings">
+    <legend>Contrôles — {{ selectedTrack.name }}</legend>
+    <fieldset *ngIf="selectedTrack.id === 'synth'" class="synth-mode-settings">
+      <legend>Voix de basse</legend>
+      <label class="synth-mode-select">
+        Mode
+        <select [value]="synthMode" (change)="onSynthModeChange($any($event.target).value)">
+          <option value="continuous">Continue</option>
+          <option value="sequence">Séquence de pas</option>
+        </select>
+      </label>
+      <div class="pump-controls">
+        <app-input-toggle
+          [value]="pumpEnabled"
+          (valueChange)="onPumpEnabledChange($event)"
+          [labels]="{ true: 'Pompe kick → basse' }"
+        ></app-input-toggle>
+        <app-audio-control-pot
+          name="Intensité pompe (%)"
+          [small]="(pumpDepth * 100).toFixed(0) + '%'"
+          [min]="0" [max]="0.9" [step]="0.01"
+          [value]="pumpDepth"
+          [disabled]="!pumpEnabled"
+          (valueChange)="pumpDepth = $event"
+        ></app-audio-control-pot>
+        <app-audio-control-pot
+          name="Remontée (s)"
+          [small]="pumpRelease.toFixed(2) + ' s'"
+          [min]="0.05" [max]="1" [step]="0.01"
+          [value]="pumpRelease"
+          [disabled]="!pumpEnabled"
+          (valueChange)="pumpRelease = $event"
+        ></app-audio-control-pot>
+      </div>
+    </fieldset>
+    <div class="settings-grid">
+      <app-audio-control-pot
+        name="Volume"
+        [small]="(selectedTrack.volume * 100).toFixed(0) + '%'"
+        [min]="0" [max]="1" [step]="0.01"
+        [value]="selectedTrack.volume"
+        (valueChange)="onVolumeChange(selectedTrack, $event)"
+      ></app-audio-control-pot>
+      <app-audio-control-pot
+        name="Note"
+        [small]="supportsPitch(selectedTrack) ? noteReadout(selectedTrack) : ''"
+        [min]="24" [max]="60" [step]="1"
+        [value]="selectedTrack.frequencyNote"
+        [disabled]="!supportsPitch(selectedTrack)"
+        (valueChange)="onNoteChange(selectedTrack, $event)"
+      ></app-audio-control-pot>
+      <app-audio-control-pot
+        name="Niveau synthé"
+        [small]="supportsSynthLevel(selectedTrack) ? selectedTrack.level.toFixed(2) : ''"
+        [min]="0" [max]="1" [step]="0.01"
+        [value]="selectedTrack.level"
+        [disabled]="!supportsSynthLevel(selectedTrack)"
+        (valueChange)="onLevelChange(selectedTrack, $event)"
+      ></app-audio-control-pot>
+      <app-audio-control-pot
+        name="Distorsion"
+        [small]="supportsProcessing(selectedTrack) ? selectedTrack.distortion.toFixed(1) : ''"
+        [min]="0" [max]="20" [step]="0.1"
+        [value]="selectedTrack.distortion"
+        [disabled]="!supportsProcessing(selectedTrack)"
+        (valueChange)="onDistortionChange(selectedTrack, $event)"
+      ></app-audio-control-pot>
+      <app-audio-control-pot
+        name="Gate / durée (pas)"
+        [small]="selectedTrack.gateSteps + ' pas'"
+        [min]="1" [max]="totalSteps" [step]="1"
+        [value]="selectedTrack.gateSteps"
+        [disabled]="selectedTrack.id === 'synth' && synthMode === 'continuous'"
+        (valueChange)="onGateStepsChange(selectedTrack, $event)"
+      ></app-audio-control-pot>
+    </div>
+    <fieldset class="filter-modulation">
+      <legend>Filtre &amp; LFO</legend>
+      <div class="settings-grid">
+        <app-audio-control-pot
+          name="Coupure filtre (Hz)"
+          [small]="supportsProcessing(selectedTrack) ? selectedTrack.filterFrequency.toFixed(0) + ' Hz' : ''"
+          [min]="80" [max]="8000" [step]="10"
+          [value]="selectedTrack.filterFrequency"
+          [disabled]="!supportsProcessing(selectedTrack)"
+          (valueChange)="onFilterChange(selectedTrack, $event)"
+        ></app-audio-control-pot>
+        <app-audio-control-pot
+          name="Division LFO"
+          [small]="supportsProcessing(selectedTrack) ? lfoDivisionName(selectedTrack) + ' · ' + selectedTrack.lfoRate.toFixed(2) + ' Hz' : ''"
+          [min]="0.25" [max]="4" [step]="0.25"
+          [value]="selectedTrack.lfoDivision"
+          [disabled]="!supportsProcessing(selectedTrack)"
+          (valueChange)="onLfoDivisionChange(selectedTrack, $event)"
+        ></app-audio-control-pot>
+        <app-audio-control-pot
+          name="Profondeur LFO (Hz)"
+          [small]="supportsProcessing(selectedTrack) ? '±' + selectedTrack.lfoDepth.toFixed(0) + ' Hz' : ''"
+          [min]="0" [max]="3000" [step]="10"
+          [value]="selectedTrack.lfoDepth"
+          [disabled]="!supportsProcessing(selectedTrack)"
+          (valueChange)="onLfoDepthChange(selectedTrack, $event)"
+        ></app-audio-control-pot>
+      </div>
+    </fieldset>
+    <app-audio-control-osc
+      [envParam]="selectedTrack.envelope"
+      (envParamChange)="onEnvelopeChange(selectedTrack, $event)"
+    ></app-audio-control-osc>
+  </fieldset>
+</div>

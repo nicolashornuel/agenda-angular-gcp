@@ -22,6 +22,8 @@ export class AudioControlPotComponent implements AfterViewInit, OnChanges {
   //https://github.com/MattBridgeman/drum-machine/blob/master/src/less/components/rotator/rotator.less
   //https://github.com/MattBridgeman/drum-machine/blob/master/src/js/components/rotator/rotator.react.jsx
   @Input() name!: string;
+  @Input() small = '';
+  @Input() showSmall = true;
   @Input() value!: number;
   @Input() min!: number;
   @Input() max!: number;

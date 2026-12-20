@@ -1,0 +1,94 @@
+<div class="synth-panel">
+  <div class="synth-header">
+    <button appButton outline (click)="togglePlaying()">
+      {{ isPlaying ? 'Arrêter le synthé' : 'Démarrer le synthé' }}
+    </button>
+    <label class="waveform-control">
+      Forme d’onde
+      <select [value]="waveform" (change)="onWaveformChange($event)">
+        <option value="sawtooth">Saw</option>
+        <option value="square">Square</option>
+        <option value="triangle">Triangle</option>
+        <option value="sine">Sinus</option>
+      </select>
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>Voix synthé</legend>
+    <div class="control-grid">
+      <div class="frequency-control">
+        <app-audio-control-pot
+          name="Note"
+          [min]="24" [max]="60" [step]="1"
+          [value]="frequencyNote" (valueChange)="onNoteChange($event)"
+        ></app-audio-control-pot>
+        <div class="readout">{{ noteName }}<br>{{ frequency | number:'1.1-1' }} Hz</div>
+      </div>
+      <div class="parameter-control">
+        <app-audio-control-pot
+          name="Niveau synthé"
+          [min]="0" [max]="0.8" [step]="0.01"
+          [value]="synthLevel" (valueChange)="onLevelChange($event)"
+        ></app-audio-control-pot>
+        <small>Gain linéaire {{ synthLevel | number:'1.2-2' }} · plage 0–0,8</small>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Filtre &amp; distorsion</legend>
+    <div class="control-grid">
+      <div class="parameter-control">
+        <app-audio-control-pot
+          name="Coupure filtre"
+          [min]="80" [max]="8000" [step]="10"
+          [value]="filterFrequency" (valueChange)="onFilterChange($event)"
+        ></app-audio-control-pot>
+        <small>{{ filterFrequency | number:'1.0-0' }} Hz · filtre passe-bas</small>
+      </div>
+      <div class="parameter-control">
+        <app-audio-control-pot
+          name="Profondeur LFO"
+          [min]="0" [max]="3000" [step]="10"
+          [value]="lfoDepth" (valueChange)="onLfoDepthChange($event)"
+        ></app-audio-control-pot>
+        <small>±{{ lfoDepth | number:'1.0-0' }} Hz autour de la coupure · 0 = inactif</small>
+      </div>
+      <app-audio-control-pot
+        name="Distorsion"
+        [min]="0" [max]="20" [step]="0.1"
+        [value]="distortion" (valueChange)="onDistortionChange($event)"
+      ></app-audio-control-pot>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tempo &amp; enveloppe du beat</legend>
+    <div class="tempo-controls">
+      <app-audio-control-pot
+        name="Tempo (BPM)"
+        [min]="40" [max]="220" [step]="1"
+        [value]="bpm" (valueChange)="onBpmChange($event)"
+      ></app-audio-control-pot>
+      <label class="division-control">
+        Division du beat
+        <select [value]="division" (change)="onDivisionChange($event)">
+          <option [value]="0.25">Ronde</option>
+          <option [value]="0.5">Blanche</option>
+          <option [value]="1">Noire</option>
+          <option [value]="2">Croche</option>
+          <option [value]="4">Double croche</option>
+        </select>
+      </label>
+      <div class="tempo-status">
+        <span>{{ bpm }} BPM · {{ pulseRate | number:'1.0-1' }} pulsations/min</span>
+        <button appButton outline (click)="tapTempo()">Tap tempo</button>
+      </div>
+    </div>
+    <app-audio-control-osc
+      [envParam]="envelope"
+      (envParamChange)="onEnvelopeChange($event)"
+    ></app-audio-control-osc>
+  </fieldset>
+</div>

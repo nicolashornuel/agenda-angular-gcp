@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { AudioNodeController } from '@features/radio/abstracts/audioDirective.abstract';
 import { StationSelectable, Stations } from '@features/radio/enums/radioFrance.enum';
 import { AudioVolumeService, RadioPlayingService, StationRadioService } from '@features/radio/services/audio.observable.service';
@@ -12,6 +12,8 @@ import { combineLatest, takeUntil } from 'rxjs';
   styleUrls: ['./audio-node-radio.component.scss']
 })
 export class AudioNodeRadioComponent extends AudioNodeController implements AfterViewInit {
+  @Input() radioGateNode!: GainNode;
+  @Input() radioGainNode!: GainNode;
   @ViewChild('audio') audio!: ElementRef;
   public isPlaying: boolean = false;
   public radioList: StationSelectable[] = Stations;
@@ -57,7 +59,7 @@ export class AudioNodeRadioComponent extends AudioNodeController implements Afte
   }
 
   protected override connectNode(): void {
-    this.sourceNode.connect(this.gainNode).connect(this.audioCtx.destination);
+    this.sourceNode.connect(this.radioGateNode).connect(this.radioGainNode).connect(this.gainNode).connect(this.audioCtx.destination);
   }
 
   private listen(): void {

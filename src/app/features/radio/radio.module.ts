@@ -9,6 +9,8 @@ import { AudioControlEquComponent } from './components/audio-control-equ/audio-c
 import { TruncateFreqPipe } from './pipes/truncate-freq.pipe';
 import { AudioNodeDistortionComponent } from './components/audio-node-distortion/audio-node-distortion.component';
 import { AudioNodeRadioComponent } from './components/audio-node-radio/audio-node-radio.component';
+import { AudioNodeSynthComponent } from './components/audio-node-synth/audio-node-synth.component';
+import { AudioStepSequencerComponent } from './components/audio-step-sequencer/audio-step-sequencer.component';
 import { RadioHistoryComponent } from './components/radio-history/radio-history.component';
 import { AudioNodeAnalyserComponent } from './components/audio-node-analyser/audio-node-analyser.component';
 import { AudioAnalyserBarsDirective } from './directives/audio-analyser-bars.directive';
@@ -16,6 +18,7 @@ import { AudioAnalyserWaveDirective } from './directives/audio-analyser-wave.dir
 import { AudioPadDelayDirective } from './directives/audio-pad-delay.directive';
 import { AudioPadFilterDirective } from './directives/audio-pad-filter.directive';
 import { AudioPadReverbDirective } from './directives/audio-pad-reverb.directive';
+import { AudioPadTremoloDirective } from './directives/audio-pad-tremolo.directive';
 import { AudioAnalyserParticleDirective } from './directives/audio-analyser-particle.directive';
 import { AudioControlOscComponent } from './components/audio-control-osc/audio-control-osc.component';
 import {
@@ -39,9 +42,12 @@ const RadioElements = [
   TruncateFreqPipe,
   AudioNodeDistortionComponent,
   AudioNodeRadioComponent,
+  AudioNodeSynthComponent,
+  AudioStepSequencerComponent,
   RadioHistoryComponent,
   AudioPadFilterDirective,
   AudioPadReverbDirective,
+  AudioPadTremoloDirective,
   AudioPadDelayDirective,
   AudioNodeAnalyserComponent,
   AudioAnalyserBarsDirective,

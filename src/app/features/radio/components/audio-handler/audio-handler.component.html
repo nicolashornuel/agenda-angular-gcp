@@ -11,7 +11,7 @@
       <fieldset class="main-container">
         <legend>Main</legend>
         <div class="row-between-center gap-2">
-          <app-audio-node-radio class="w-100" [gainNode]="gainNode" [context]="audioCtx"></app-audio-node-radio>
+        <app-audio-node-radio class="w-100" [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode" [radioGainNode]="radioGainNode"></app-audio-node-radio>
           <div class="row-between-center gap-2">
             <app-audio-control-pot
               name="volume"
@@ -21,17 +21,29 @@
               [(value)]="gainNode.gain.value"
               (valueChange)="onGainChange($event)"
             ></app-audio-control-pot>
-              <app-audio-node-distortion [gainNode]="gainNode" [context]="audioCtx"></app-audio-node-distortion>
+              <app-audio-node-distortion [gainNode]="gainNode" [context]="audioCtx" [radioGainNode]="radioGainNode"></app-audio-node-distortion>
           </div>
         </div>
         <app-radio-history></app-radio-history>
       </fieldset>
+<!--       <fieldset>
+        <legend>Boîte à rythmes</legend>
+        <app-audio-step-sequencer
+          [context]="audioCtx"
+          [gainNode]="gainNode"
+          [radioGainNode]="radioGainNode"
+          [radioGateNode]="radioGateNode"
+          [bpm]="bpm"
+          (bpmChange)="onBpmChange($event)"
+          (lfoSync)="onLfoSync()"
+        ></app-audio-step-sequencer>
+      </fieldset> -->
       <fieldset>
         <legend>Equalizer</legend>
         <app-audio-control-equ [gainNode]="gainNode" [context]="audioCtx"></app-audio-control-equ>
       </fieldset>
       <fieldset>
-        <legend>Effect</legend>
+        <legend>Effets au pad</legend>
         <div class="col">
           <section [ngClass]="isMobile ? 'col-start-start gap-2 mb-2' : 'row-between-center mb-3 gap-2'">
             <app-button-group>
@@ -52,20 +64,48 @@
               [labels]="{ true:'Persist' }"
             ></app-input-toggle>
           </section>
-          <ng-container [ngSwitch]="effectSelected">
-            <ng-container *ngSwitchCase="'highpass'">
-              <app-audio-control-pad audioPadFilter [gainNode]="gainNode" [context]="audioCtx" type="highpass" ></app-audio-control-pad>
-            </ng-container>
-            <ng-container *ngSwitchCase="'lowpass'">
-              <app-audio-control-pad audioPadFilter [gainNode]="gainNode" [context]="audioCtx" type="lowpass"></app-audio-control-pad>
-            </ng-container>
-            <ng-container *ngSwitchCase="'Reverb'">
-              <app-audio-control-pad audioPadReverb [gainNode]="gainNode" [context]="audioCtx"></app-audio-control-pad>
-            </ng-container>
-            <ng-container *ngSwitchCase="'Delay'">
-              <app-audio-control-pad audioPadDelay [gainNode]="gainNode" [context]="audioCtx"></app-audio-control-pad>
-            </ng-container>
-          </ng-container>
+          <div class="effect-workspace">
+            <div class="effect-pad">
+              <ng-container [ngSwitch]="effectSelected">
+                <ng-container *ngSwitchCase="'highpass'">
+                  <app-audio-control-pad audioPadFilter [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode" [lfoRate]="padLfoRate" [lfoSyncToken]="lfoSyncToken" [lfoDepth]="lfoDepth" type="highpass"></app-audio-control-pad>
+                </ng-container>
+                <ng-container *ngSwitchCase="'lowpass'">
+                  <app-audio-control-pad audioPadFilter [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode" [lfoRate]="padLfoRate" [lfoSyncToken]="lfoSyncToken" [lfoDepth]="lfoDepth" type="lowpass"></app-audio-control-pad>
+                </ng-container>
+                <ng-container *ngSwitchCase="'bandpass'">
+                  <app-audio-control-pad audioPadFilter [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode" [lfoRate]="padLfoRate" [lfoSyncToken]="lfoSyncToken" [lfoDepth]="lfoDepth" type="bandpass"></app-audio-control-pad>
+                </ng-container>
+                <ng-container *ngSwitchCase="'tremolo'">
+                  <app-audio-control-pad audioPadTremolo [gainNode]="gainNode" [context]="audioCtx"></app-audio-control-pad>
+                </ng-container>
+                <ng-container *ngSwitchCase="'Reverb'">
+                  <app-audio-control-pad audioPadReverb [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode"></app-audio-control-pad>
+                </ng-container>
+                <ng-container *ngSwitchCase="'Delay'">
+                  <app-audio-control-pad audioPadDelay [gainNode]="gainNode" [context]="audioCtx" [radioGateNode]="radioGateNode"></app-audio-control-pad>
+                </ng-container>
+              </ng-container>
+            </div>
+            <aside class="filter-lfo">
+              <app-audio-control-pot
+                name="Division LFO"
+                [small]="padLfoDivisionName + ' · ' + (padLfoRate | number:'1.2-2') + ' Hz'"
+                [min]="0.25" [max]="4" [step]="0.25"
+                [value]="padLfoDivision"
+                [disabled]="!isFilterEffectSelected"
+                (valueChange)="onPadLfoDivisionChange($event)"
+              ></app-audio-control-pot>
+              <app-audio-control-pot
+                name="Profondeur LFO (Hz)"
+                [min]="0"
+                [max]="6000"
+                [step]="10"
+                [(value)]="lfoDepth"
+                [disabled]="!isFilterEffectSelected"
+              ></app-audio-control-pot>
+            </aside>
+          </div>
         </div>
       </fieldset>
     </div>

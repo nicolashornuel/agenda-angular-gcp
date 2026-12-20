@@ -37,12 +37,18 @@ $grey-light: $grey-70;
   }
 }
 .rotator {
+  width: 100%;
+  justify-content: flex-start;
   .item-label {
     text-transform: uppercase;
     margin: 0;
     font-size: 0.8em;
     font-weight: 500;
     user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
 
   .box-shadow {
@@ -77,11 +83,16 @@ $grey-light: $grey-70;
 			height: 100%;
 			border: 2px solid red;
 			position: absolute;
-			top: -2px;
-			left: -2px;
 			border-radius: 50%;
 			display: none;
 		}
+  }
+  .pot-small {
+    display: block;
+    line-height: 1em;
+    text-align: center;
+    font-size: 0.7rem;
+    opacity: 0.75;
   }
   input {
     position: absolute!important;

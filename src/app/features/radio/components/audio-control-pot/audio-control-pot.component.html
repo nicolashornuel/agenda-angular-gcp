@@ -1,4 +1,4 @@
-<div class="rotator col-center-center" [ngClass]="disabled ? 'disabled':''">
+<div class="rotator col-center-center gap-1" [ngClass]="disabled ? 'disabled':''">
     <h3 class="item-label">{{ name ? name : "" }}</h3>
     <input
     type="range"
@@ -24,5 +24,6 @@
         (touchstart)="onEventTouchStart($event)"
       ></div>
     </div>
+    <small *ngIf="showSmall" class="pot-small">{{ small || ' ' }}</small>
   </div>
 

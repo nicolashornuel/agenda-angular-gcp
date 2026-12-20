@@ -41,7 +41,7 @@ export class ErrorInterceptor implements HttpInterceptor {
 
     // 2. JSON
     if (error.error && typeof error.error === 'object') {
-      this.alert.error(`${domain} : ${error.error.error.message || 'Erreur serveur'}`);
+      this.alert.error(`${domain} : ${error.error.message || 'Erreur serveur'}`);
 
       return;
     }

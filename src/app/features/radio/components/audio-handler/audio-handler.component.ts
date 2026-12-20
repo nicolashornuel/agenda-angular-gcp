@@ -12,11 +12,25 @@ import { combineLatest, takeUntil } from 'rxjs';
 export class AudioHandlerComponent implements OnInit {
   public audioCtx!: AudioContext;
   public gainNode!: GainNode;
-  public effectList: string[] = ['highpass', 'Reverb', 'Delay'];
+  public radioGainNode!: GainNode;
+  public radioGateNode!: GainNode;
+  public bpm = 120;
+  public padLfoDivision = 1;
+  public lfoSyncToken = 0;
+  public effectList: string[] = ['highpass', 'lowpass', 'bandpass', 'tremolo', 'Reverb', 'Delay'];
   public effectSelected: string = this.effectList[0];
+  public lfoDepth = 0;
   public isPersist: boolean = false;
   public isMobile!: boolean;
   public isLoading!: boolean;
+
+  public get isFilterEffectSelected(): boolean {
+    return ['highpass', 'lowpass', 'bandpass'].includes(this.effectSelected);
+  }
+
+  public get padLfoRate(): number {
+    return (this.bpm / 60) * this.padLfoDivision;
+  }
 
   constructor(
     private volumeService: AudioVolumeService,
@@ -30,6 +44,8 @@ export class AudioHandlerComponent implements OnInit {
     this.isLoading = true;
     this.audioCtx = new AudioContext();
     this.gainNode = new GainNode(this.audioCtx);
+    this.radioGainNode = new GainNode(this.audioCtx);
+    this.radioGateNode = new GainNode(this.audioCtx);
     combineLatest([
       this.volumeService.get$,
       this.persistService.get$,
@@ -48,6 +64,24 @@ export class AudioHandlerComponent implements OnInit {
 
   onGainChange(value: number): void {
     this.volumeService.set$(value);
+  }
+
+  onBpmChange(value: number): void {
+    this.bpm = value;
+  }
+
+  onLfoSync(): void {
+    this.lfoSyncToken++;
+  }
+
+  onPadLfoDivisionChange(value: number): void {
+    this.padLfoDivision = Math.round(value * 4) / 4;
+    this.lfoSyncToken++;
+  }
+
+  get padLfoDivisionName(): string {
+    const names: Record<number, string> = { 0.25: 'Ronde', 0.5: 'Blanche', 1: 'Noire', 2: 'Croche', 4: 'Double croche' };
+    return names[this.padLfoDivision] ?? `${this.padLfoDivision}×`;
   }
 
   onSelectEffect(effectSelected: string) {

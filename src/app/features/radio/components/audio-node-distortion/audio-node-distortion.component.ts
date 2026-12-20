@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
 import { AudioNodeSource } from '@features/radio/abstracts/audioDirective.abstract';
 
 @Component({
@@ -6,7 +6,8 @@ import { AudioNodeSource } from '@features/radio/abstracts/audioDirective.abstra
   templateUrl: './audio-node-distortion.component.html',
   styleUrls: ['./audio-node-distortion.component.scss']
 })
-export class AudioNodeDistortionComponent extends AudioNodeSource {
+export class AudioNodeDistortionComponent extends AudioNodeSource implements OnDestroy {
+  @Input() radioGainNode!: GainNode;
   
   public currentValue: number = 0;
   private distortion!: WaveShaperNode; //curve OverSampleType = "2x" | "4x" | "none";
@@ -14,9 +15,16 @@ export class AudioNodeDistortionComponent extends AudioNodeSource {
   protected override initNode(): void {
     this.distortion = new WaveShaperNode(this.audioCtx);
   }
-  
+
   protected override connectNode(): void {
-    this.sourceNode.connect(this.distortion).connect(this.audioCtx.destination);
+    this.radioGainNode.disconnect(this.gainNode);
+    this.radioGainNode.connect(this.distortion).connect(this.gainNode);
+  }
+
+  ngOnDestroy(): void {
+    this.radioGainNode.disconnect(this.distortion);
+    this.radioGainNode.connect(this.gainNode);
+    this.distortion.disconnect();
   }
 
   onPotChange(value: number): void {

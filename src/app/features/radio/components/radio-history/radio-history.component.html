@@ -1,6 +1,13 @@
-<span class="w-100 row-center-center" (click)="onToggleOpen()">
+<!-- <span class="w-100 row-center-center" (click)="onToggleOpen()">
   <app-icon [path]="isOpen ? 'chevron-left' : 'chevron-right'"></app-icon>
+</span> -->
+
+<span class="w-100 row-center-center">
+<button appButton ghost size="tiny" (click)="onToggleOpen()">
+    <app-icon [path]="isOpen ? 'chevron-left' : 'chevron-right'"></app-icon>
+</button>
 </span>
+
 
 <section [ngClass]="isOpen ? 'open' : 'close'">
   <ng-container *ngIf="song && grid; else spinner">

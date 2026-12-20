@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Selectable } from '@shared/models/fieldSet.model';
 import { Observable, throwError } from 'rxjs';
@@ -119,12 +119,10 @@ class YoutubeVideo {
   providedIn: 'root'
 })
 export class YoutubeSearchService {
-  private url: string = environment.urlApiYoutube;
-
-  constructor(
-    private http: HttpClient,
-    private _sanitizer: DomSanitizer
-  ) {}
+  private readonly url: string = environment.urlApiYoutube;
+  private readonly key: string = environment.youtubeToken;
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly http = inject(HttpClient);
 
   getVideos(keyword: string): Observable<any> {
     return this.http
@@ -153,6 +151,31 @@ export class YoutubeSearchService {
     );
   }
 
+  private channels = [
+    {
+      name: 'Metalheadz',
+      handle: '@metalheadzmusic',
+      id: 'UCwINh-tbXV6_6ArfariPZPw'
+    }
+  ];
+
+  getChannelByHandle(handle: string): Observable<apiYoutubeResult> {
+    const params = new HttpParams()
+      .set('part', 'id,snippet,statistics')
+      .set('forHandle', handle)
+      .set('key', this.key);
+    return this.http.get<apiYoutubeResult>(`${this.url}/channels`, { params });
+  }
+
+  getPlaylistsFromChannelId(id: string): Observable<any> {
+    const params = new HttpParams()
+      .set('part', 'snippet,contentDetails')
+      .set('channelId', id)
+      .set('maxResult', 50)
+      .set('key', this.key);
+    return this.http.get<apiYoutubeResult>(`${this.url}/playlists`, { params });
+  }
+
   private getStatistics() {
     return (response: any) =>
       this.http.get(`${this.url}/videos`, {
@@ -161,6 +184,34 @@ export class YoutubeSearchService {
   }
 
   private toVideo() {
-    return (response: any) => response.items.map((item: any) => new YoutubeVideo(item, this._sanitizer));
+    return (response: any) => response.items.map((item: any) => new YoutubeVideo(item, this.sanitizer));
   }
+}
+
+export interface apiYoutubeResult {
+  nextPageToken?: string;
+  pageInfo: {
+    totalResults: number;
+    resultsPerPage: number;
+  };
+  items: [
+    {
+      id: string;
+      snippet: {
+        title: string;
+        description: string;
+        thumbnails: {
+          medium: {
+            url: string;
+          };
+        };
+      };
+      contentDetails: {
+        itemCount?: number;
+      };
+      statistics?: {
+        viewCount: number;
+      };
+    }
+  ];
 }

@@ -1,10 +1,11 @@
-import { Directive } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { AudioNodePad, PAD_MAX, PadParam, Position } from '../abstracts/audioDirective.abstract';
 
 @Directive({
   selector: '[audioPadReverb]'
 })
 export class AudioPadReverbDirective extends AudioNodePad {
+  @Input() radioGateNode!: GainNode;
 
   private convolver!: ConvolverNode;
   private gainConvolver!: GainNode;
@@ -39,7 +40,7 @@ export class AudioPadReverbDirective extends AudioNodePad {
   }
 
   override connectNode(): void {
-    this.sourceNode.connect(this.convolver).connect(this.gainConvolver).connect(this.audioCtx.destination);
+    this.sourceNode.connect(this.convolver).connect(this.gainConvolver).connect(this.radioGateNode);
   }
 
   override disconnectNode(): void {
